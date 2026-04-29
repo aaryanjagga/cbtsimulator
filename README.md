@@ -1,4 +1,4 @@
-# CBT Simulato
+# CBT Simulator
 CBT Simulator is a fully client-side Computer-Based Test engine designed to replicate real-world competitive exam environments. It is built using HTML5, Tailwind CSS, and Vanilla JavaScript, with no backend dependencies.
 
 # Features
