@@ -1,0 +1,16 @@
+ /* Custom styles for CBT Simulator */
+        /* Custom scrollbar for question area */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .cbt-radio input[type="radio"]:checked + div {
+            border-color: #005a9c;
+            background-color: #e6f0fa;
+        }
+        .cbt-radio input[type="radio"]:checked + div .radio-dot {
+            background-color: #005a9c;
+            border-color: #005a9c;
+        }
+    

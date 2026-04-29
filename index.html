@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ntaBlue: '#005a9c',
+                        ntaLightBlue: '#e6f0fa',
+                        attempted: '#22c55e', // Green
+                        unattempted: '#ef4444', // Red
+                        review: '#a855f7', // Purple
+                        notVisited: '#d1d5db' // Gray
+                    }
+                }
+            }
+        }
+    </script>
+   <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 h-screen flex flex-col font-sans overflow-hidden select-none">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="flex-1 flex items-center justify-center bg-white z-50 absolute inset-0">
+        <div class="max-w-2xl w-full p-8 border border-gray-200 rounded-lg shadow-xl bg-white text-center">
+            <i class="fas fa-laptop-code text-5xl text-blue-600 mb-6 block"></i>
+            <h1 class="text-3xl font-bold text-ntaBlue mb-4">CBT Simulator</h1>
+            <p class="text-gray-600 mb-6 text-left">
+                <strong>General Instructions:</strong><br>
+                1. The examination consists of 5 Sections: <b>Mathematics, English, General Knowledge, Reasoning, and Basic Science</b>.<br>
+                2. <b>Sectional Locking:</b> You must complete the sections in order. You cannot go back to a submitted section.<br>
+                3. <b>Marking Scheme:</b> +4 for Correct, -1 for Incorrect, 0 for Unattempted.<br>
+                4. <b>Timers:</b> 5 minutes per section. Test auto-submits when time expires.
+            </p>
+            <button onclick="startTest()" class="bg-ntaBlue hover:bg-blue-800 text-white font-bold py-3 px-8 rounded shadow-lg transition-all text-lg">
+                I have read the instructions. Begin Test <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN EXAM UI -->
+    <div id="exam-ui" class="hidden flex-col h-screen w-full">
+        
+        <!-- Header -->
+        <header class="bg-ntaBlue text-white shadow-md z-10 flex-shrink-0">
+            <div class="px-6 py-3 flex justify-between items-center border-b border-blue-700">
+                <div class="flex items-center gap-4">
+                    <div class="font-bold text-xl tracking-wide">CBT SIMULATOR</div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="bg-blue-800 px-4 py-2 rounded-md shadow-inner flex items-center gap-2">
+                        <i class="fas fa-clock"></i> Time Left: <span id="timer-display" class="font-mono text-xl font-bold text-yellow-300">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section Tabs (Visual Only for Locking) -->
+            <div class="flex px-2 bg-blue-50 text-gray-700 text-sm font-medium border-b border-gray-300 overflow-x-auto" id="section-tabs">
+                <!-- Tabs injected by JS -->
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-1 flex overflow-hidden">
+            
+            <!-- Question Area (Left) -->
+            <div class="flex-1 flex flex-col bg-white border-r border-gray-300 relative">
+                
+                <!-- Question Header -->
+                <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center text-sm font-bold text-gray-700">
+                    <div id="q-number-title">Question No. 1</div>
+                    <div class="text-ntaBlue flex gap-4">
+                        <span><i class="fas fa-check-circle text-green-600"></i> +4 Marks</span>
+                        <span><i class="fas fa-times-circle text-red-600"></i> -1 Mark</span>
+                    </div>
+                </div>
+
+                <!-- Question Body -->
+                <div class="p-6 overflow-y-auto flex-1 text-lg" id="question-text-container">
+                    <p id="question-text" class="mb-6 font-medium text-gray-800">Loading question...</p>
+                    
+                    <div class="flex flex-col gap-3" id="options-container">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Footer / Action Buttons -->
+                <div class="p-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center">
+                    <div class="flex gap-2">
+                        <button onclick="markForReview()" class="px-4 py-2 bg-white border border-review text-review font-semibold rounded hover:bg-purple-50 transition">
+                            Mark for Review
+                        </button>
+                        <button onclick="clearResponse()" class="px-4 py-2 bg-white border border-gray-400 text-gray-600 font-semibold rounded hover:bg-gray-100 transition">
+                            Clear Response
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="prevQuestion()" id="btn-prev" class="px-6 py-2 bg-gray-500 text-white font-semibold rounded hover:bg-gray-600 transition disabled:opacity-50">
+                            <i class="fas fa-chevron-left mr-1"></i> Previous
+                        </button>
+                        <button onclick="nextQuestion()" id="btn-next" class="px-6 py-2 bg-ntaBlue text-white font-semibold rounded hover:bg-blue-800 transition">
+                            Save & Next <i class="fas fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Palette (Right) -->
+            <div class="w-80 bg-ntaLightBlue flex flex-col">
+                <div class="p-4 border-b border-blue-200 flex-1 overflow-y-auto">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://ui-avatars.com/api/?name=Student+Name&background=005a9c&color=fff" class="w-12 h-12 rounded" alt="Profile">
+                        <div>
+                            <div class="font-bold text-gray-800">Student Name</div>
+                            <div class="text-xs text-gray-600">Subject: <span id="current-section-name-sidebar">...</span></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-6 bg-white p-3 rounded border border-blue-100 shadow-sm">
+                        <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-attempted text-white flex items-center justify-center shadow-inner" id="cnt-attempted">0</span> Answered</div>
+                        <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-unattempted text-white flex items-center justify-center shadow-inner" id="cnt-unattempted">0</span> Not Answered</div>
+                        <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-notVisited text-white flex items-center justify-center shadow-inner" id="cnt-notvisited">0</span> Not Visited</div>
+                        <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-review text-white flex items-center justify-center shadow-inner" id="cnt-review">0</span> Marked for Review</div>
+                    </div>
+
+                    <div class="font-bold text-gray-700 mb-2 border-b pb-1">Question Palette:</div>
+                    <div class="grid grid-cols-5 gap-2" id="question-palette">
+                        <!-- Palette Buttons injected by JS -->
+                    </div>
+                </div>
+                
+                <!-- Submit Section Action -->
+                <div class="p-4 bg-white border-t border-blue-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                    <button id="btn-submit-section" onclick="confirmSectionSubmit()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded shadow transition">
+                        Submit Section <i class="fas fa-check-circle ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- RESULTS UI -->
+    <div id="results-ui" class="hidden h-screen overflow-y-auto bg-gray-100 p-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                <div class="bg-ntaBlue p-6 text-white text-center">
+                    <h2 class="text-3xl font-bold">CBT Performance Report</h2>
+                    <p class="mt-2 text-blue-100">Your test data has been successfully recorded.</p>
+                </div>
+                
+                <div class="p-8">
+                    <!-- High Level Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 text-center">
+                        <div class="bg-blue-50 p-6 rounded-lg border border-blue-100">
+                            <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Total Score</div>
+                            <div class="text-4xl font-black text-ntaBlue" id="res-total-score">0</div>
+                            <div class="text-xs text-gray-500 mt-1">out of <span id="res-max-score">0</span></div>
+                        </div>
+                        <div class="bg-green-50 p-6 rounded-lg border border-green-100">
+                            <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Overall Accuracy</div>
+                            <div class="text-4xl font-black text-green-600" id="res-accuracy">0%</div>
+                            <div class="text-xs text-gray-500 mt-1">Correct / Attempted</div>
+                        </div>
+                        <div class="bg-purple-50 p-6 rounded-lg border border-purple-100">
+                            <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Final Remarks</div>
+                            <div class="text-2xl font-black text-purple-700 mt-2" id="res-remarks">Evaluating...</div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-gray-800 border-b pb-2 mb-4">Sectional Breakdown</h3>
+                    <div class="flex flex-col gap-6" id="sectional-results">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-2xl">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-900 mb-2">Submit Section?</h3>
+            <p id="modal-desc" class="text-gray-600 mb-6">Are you sure you want to submit this section? <b class="text-red-600">You will be locked out and cannot return to these questions.</b></p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-100 transition">Cancel</button>
+                <button id="btn-modal-submit" onclick="submitCurrentSection()" class="px-4 py-2 bg-ntaBlue text-white rounded hover:bg-blue-800 transition">Yes, Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <script src="script.js"></script>
+</body>
+</html>
